@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verilance.ai — The Regulatory Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/phosphor-icons/2.0.0/css/phosphor.min.css">
+
+<style>
+  :root {
+    --graphite: #2C2E2E;
+    --marble: #F2F0ED;
+    --marble-dark: #E8E5E1;
+    --violet: #7D3CFF;
+    --violet-soft: rgba(125,60,255,0.08);
+    --violet-mid: rgba(125,60,255,0.18);
+    --gold: #D4AF37;
+    --teal: #008080;
+    --white: #FFFFFF;
+    --text-muted: #6B6E6E;
+    --border: rgba(44,46,46,0.1);
+    --nav-h: 72px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--marble);
+    color: var(--graphite);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--marble); }
+  ::-webkit-scrollbar-thumb { background: var(--violet); border-radius: 2px; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-h);
+    display: flex; align-items: center;
+    padding: 0 48px;
+    transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+
+  nav.scrolled {
+    background: rgba(242,240,237,0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-color: var(--border);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; flex: 0 0 auto;
+  }
+
+  .nav-logo-mark {
+    width: 34px; height: 34px; position: relative;
+  }
+
+  .nav-logo-mark svg { width: 100%; height: 100%; }
+
+  .nav-logo-text {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 18px;
+    color: var(--graphite); letter-spacing: -0.3px;
+  }
+
+  .nav-logo-text span { color: var(--violet); }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 36px;
+    margin: 0 auto; list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none; color: var(--graphite);
+    font-size: 14px; font-weight: 400; letter-spacing: 0.01em;
+    opacity: 0.75; transition: opacity 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; }
+
+  .nav-cta {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    text-decoration: none; cursor: pointer;
+    transition: all 0.25s; border: none; outline: none;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-ghost {
+    background: transparent; color: var(--graphite);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--graphite); background: rgba(44,46,46,0.04); }
+
+  .btn-primary {
+    background: var(--graphite); color: var(--white);
+  }
+  .btn-primary:hover { background: #1a1c1c; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(44,46,46,0.2); }
+
+  .btn-violet {
+    background: var(--violet); color: var(--white);
+  }
+  .btn-violet:hover { background: #6929e8; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(125,60,255,0.3); }
+
+  .btn-outline-white {
+    background: transparent; color: var(--white);
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .btn-outline-white:hover { border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.07); }
+
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px;
+    cursor: pointer; padding: 4px; background: none; border: none;
+    margin-left: auto;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--graphite); transition: all 0.3s;
+  }
+
+  /* Mobile Menu */
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: var(--marble); padding: 100px 32px 32px;
+    flex-direction: column; gap: 8px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    text-decoration: none; color: var(--graphite);
+    font-size: 22px; font-weight: 400; padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ─── SECTIONS COMMON ─── */
+  section { position: relative; z-index: 1; }
+
+  .container {
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  @media (max-width: 768px) {
+    .container { padding: 0 24px; }
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    padding-top: var(--nav-h);
+    background: var(--graphite);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    overflow: hidden;
+  }
+
+  /* Animated gradient orbs */
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: 0.35;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--violet) 0%, transparent 70%);
+    top: -200px; right: -100px;
+    animation-delay: 0s;
+  }
+
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, var(--teal) 0%, transparent 70%);
+    bottom: 100px; left: -100px;
+    animation-delay: -3s; opacity: 0.2;
+  }
+
+  .orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+    top: 40%; right: 30%;
+    animation-delay: -5s; opacity: 0.12;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  /* Grid lines */
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+    max-width: 960px; margin: 0 auto; width: 100%;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(125,60,255,0.15);
+    border: 1px solid rgba(125,60,255,0.3);
+    color: rgba(255,255,255,0.85);
+    padding: 6px 16px; border-radius: 100px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 40px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--violet);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 96px);
+    font-weight: 300; line-height: 1.0;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-headline em {
+    font-style: italic; color: rgba(255,255,255,0.55);
+  }
+
+  .hero-headline .accent-line {
+    display: block;
+    background: linear-gradient(135deg, var(--violet) 0%, #B47AFF 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px); font-weight: 300;
+    color: rgba(255,255,255,0.6); line-height: 1.6;
+    max-width: 620px; margin: 24px auto 0;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-ctas {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 48px; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.3); font-size: 11px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+
+  .scroll-line {
+    width: 1px; height: 48px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+    animation: scrollAnim 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollAnim {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* Flow visualisation */
+  .hero-visual {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 800px; margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .flow-diagram {
+    display: flex; align-items: center; justify-content: center; gap: 0;
+    opacity: 0; animation: fadeUp 1s 0.5s ease both;
+  }
+
+  .flow-node {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 20px 24px;
+    min-width: 130px; text-align: center;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .flow-node:hover {
+    border-color: rgba(125,60,255,0.4);
+    background: rgba(125,60,255,0.06);
+  }
+
+  .flow-node-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--violet-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--violet);
+  }
+
+  .flow-node-label {
+    font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.85);
+    letter-spacing: 0.02em;
+  }
+
+  .flow-node-desc {
+    font-size: 11px; color: rgba(255,255,255,0.35); line-height: 1.4;
+  }
+
+  .flow-arrow {
+    flex: 1; display: flex; align-items: center;
+    padding: 0 8px; min-width: 40px; max-width: 60px;
+  }
+
+  .flow-arrow-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, rgba(125,60,255,0.5), rgba(125,60,255,0.2));
+    position: relative;
+  }
+
+  .flow-arrow-line::after {
+    content: '›'; position: absolute; right: -6px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--violet); font-size: 16px; opacity: 0.6;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── TICKER / MARQUEE ─── */
+  .ticker-bar {
+    background: var(--graphite);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 14px 0; overflow: hidden;
+  }
+
+  .ticker-track {
+    display: flex; gap: 64px; width: max-content;
+    animation: ticker 30s linear infinite;
+  }
+
+  .ticker-item {
+    display: flex; align-items: center; gap: 10px;
+    white-space: nowrap; color: rgba(255,255,255,0.35);
+    font-size: 12px; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ticker-item i { color: var(--violet); font-size: 14px; }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ─── PROBLEM SECTION ─── */
+  #problem {
+    padding: 120px 0;
+    background: var(--marble);
+  }
+
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--violet);
+    margin-bottom: 20px;
+  }
+
+  .section-label::before {
+    content: ''; width: 24px; height: 1px;
+    background: var(--violet);
+  }
+
+  .section-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 300; line-height: 1.1;
+    letter-spacing: -0.02em; color: var(--graphite);
+  }
+
+  .section-headline em { font-style: italic; color: var(--text-muted); }
+
+  .problem-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center; margin-top: 72px;
+  }
+
+  .problem-copy p {
+    font-size: 18px; font-weight: 300; line-height: 1.8;
+    color: var(--text-muted); margin-bottom: 20px;
+  }
+
+  .problem-copy p strong { color: var(--graphite); font-weight: 500; }
+
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  }
+
+  .stat-card {
+    background: var(--graphite); padding: 36px 32px;
+    position: relative; overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--violet); transform: scaleX(0);
+    transform-origin: left; transition: transform 0.5s ease;
+  }
+
+  .stat-card:hover::after { transform: scaleX(1); }
+
+  .stat-card:first-child { border-radius: 12px 0 0 0; }
+  .stat-card:nth-child(2) { border-radius: 0 12px 0 0; }
+  .stat-card:nth-child(3) { border-radius: 0 0 0 12px; }
+  .stat-card:last-child { border-radius: 0 0 12px 0; }
+
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px; font-weight: 300;
+    color: var(--white); line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-number span { color: var(--violet); }
+
+  .stat-label {
+    font-size: 13px; font-weight: 400;
+    color: rgba(255,255,255,0.45); line-height: 1.5;
+  }
+
+  /* ─── SOLUTION SECTION ─── */
+  #solution {
+    padding: 120px 0;
+    background: var(--graphite); color: var(--white);
+  }
+
+  .solution-intro {
+    max-width: 680px; margin-bottom: 80px;
+  }
+
+  .solution-intro .section-headline { color: var(--white); }
+  .solution-intro p {
+    margin-top: 24px; font-size: 18px; font-weight: 300;
+    color: rgba(255,255,255,0.55); line-height: 1.8;
+  }
+
+  /* Loop diagram */
+  .loop-container {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
+  }
+
+  .loop-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 40px 32px; position: relative;
+    transition: background 0.3s, border-color 0.3s;
+    cursor: default;
+  }
+
+  .loop-card:hover {
+    background: rgba(125,60,255,0.08);
+    border-color: rgba(125,60,255,0.25);
+  }
+
+  .loop-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px; font-weight: 300;
+    color: rgba(255,255,255,0.06); line-height: 1;
+    position: absolute; top: 20px; right: 24px;
+  }
+
+  .loop-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--violet-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: var(--violet);
+    margin-bottom: 24px;
+  }
+
+  .loop-title {
+    font-size: 20px; font-weight: 500; color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .loop-desc {
+    font-size: 14px; font-weight: 300;
+    color: rgba(255,255,255,0.45); line-height: 1.7;
+  }
+
+  .loop-footer {
+    grid-column: 1 / -1;
+    background: rgba(125,60,255,0.1);
+    border: 1px solid rgba(125,60,255,0.2);
+    padding: 28px 40px; margin-top: 2px;
+    display: flex; align-items: center; gap: 16px;
+    border-radius: 0 0 4px 4px;
+  }
+
+  .loop-footer p {
+    font-size: 15px; font-weight: 400;
+    color: rgba(255,255,255,0.7); line-height: 1.6;
+  }
+
+  .loop-footer p em { color: var(--violet); font-style: italic; }
+
+  /* ─── WHY SECTION ─── */
+  #why {
+    padding: 120px 0;
+    background: var(--marble);
+  }
+
+  .why-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2px; margin-top: 72px;
+  }
+
+  .why-card {
+    padding: 48px 40px;
+    background: white;
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+
+  .why-card:hover {
+    box-shadow: 0 20px 60px rgba(44,46,46,0.08);
+    transform: translateY(-2px);
+  }
+
+  .why-card:first-child { border-radius: 12px 0 0 0; }
+  .why-card:nth-child(2) { border-radius: 0 12px 0 0; }
+  .why-card:nth-child(3) { border-radius: 0 0 0 12px; }
+  .why-card:last-child { border-radius: 0 0 12px 0; }
+
+  .why-card-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--violet-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: var(--violet);
+    margin-bottom: 28px;
+  }
+
+  .why-card h3 {
+    font-size: 20px; font-weight: 500;
+    color: var(--graphite); margin-bottom: 14px;
+  }
+
+  .why-card p {
+    font-size: 15px; font-weight: 300;
+    color: var(--text-muted); line-height: 1.8;
+  }
+
+  .why-card .gold-tag {
+    display: inline-block; margin-top: 20px;
+    padding: 4px 12px; border-radius: 4px;
+    background: rgba(212,175,55,0.1);
+    color: var(--gold); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  /* ─── INDUSTRIES ─── */
+  #industries {
+    padding: 120px 0;
+    background: var(--graphite);
+  }
+
+  .industry-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 64px;
+    flex-wrap: wrap; gap: 24px;
+  }
+
+  .industry-header .section-headline { color: var(--white); }
+
+  .industry-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+
+  .industry-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 40px 32px;
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+
+  .industry-card::before {
+    content: ''; position: absolute;
+    inset: 0; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(125,60,255,0.1) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+
+  .industry-card:hover { border-color: rgba(125,60,255,0.3); transform: translateY(-4px); }
+  .industry-card:hover::before { opacity: 1; }
+
+  .industry-icon {
+    font-size: 32px; margin-bottom: 20px;
+    display: block;
+  }
+
+  .industry-card h3 {
+    font-size: 22px; font-weight: 500;
+    color: var(--white); margin-bottom: 12px;
+  }
+
+  .industry-card p {
+    font-size: 14px; font-weight: 300;
+    color: rgba(255,255,255,0.45); line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .industry-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .tag {
+    padding: 4px 12px; border-radius: 100px;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+
+  .tag-violet {
+    background: rgba(125,60,255,0.15);
+    color: rgba(125,60,255,0.9);
+    border: 1px solid rgba(125,60,255,0.2);
+  }
+
+  .tag-teal {
+    background: rgba(0,128,128,0.15);
+    color: rgba(0,180,180,0.9);
+    border: 1px solid rgba(0,128,128,0.2);
+  }
+
+  /* ─── ECOSYSTEM ─── */
+  #ecosystem {
+    padding: 120px 0;
+    background: var(--marble);
+  }
+
+  .ecosystem-layout {
+    display: grid; grid-template-columns: 5fr 4fr;
+    gap: 80px; align-items: center; margin-top: 72px;
+  }
+
+  .ecosystem-copy p {
+    font-size: 18px; font-weight: 300;
+    color: var(--text-muted); line-height: 1.8;
+    margin-bottom: 20px;
+  }
+
+  .ecosystem-copy p strong { color: var(--graphite); font-weight: 500; }
+
+  .ecosystem-visual {
+    position: relative; display: flex;
+    align-items: center; justify-content: center;
+    height: 320px;
+  }
+
+  .eco-center {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: var(--graphite);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2; position: relative;
+    box-shadow: 0 0 0 12px rgba(44,46,46,0.08), 0 0 0 24px rgba(44,46,46,0.04);
+  }
+
+  .eco-center svg { width: 48px; height: 48px; }
+
+  .eco-orbit {
+    position: absolute; border-radius: 50%;
+    border: 1px dashed rgba(125,60,255,0.2);
+    animation: orbitSpin 20s linear infinite;
+  }
+
+  .eco-orbit-1 { width: 200px; height: 200px; animation-duration: 15s; }
+  .eco-orbit-2 { width: 300px; height: 300px; animation-duration: 25s; animation-direction: reverse; }
+
+  @keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .eco-node {
+    position: absolute; width: 52px; height: 52px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 16px rgba(44,46,46,0.1);
+    transition: transform 0.3s;
+  }
+
+  .eco-node:hover { transform: scale(1.2); }
+
+  /* Position eco nodes on orbit */
+  .eco-node-1 { top: 10px; left: 50%; transform: translateX(-50%); }
+  .eco-node-2 { top: 50%; right: 10px; transform: translateY(-50%); }
+  .eco-node-3 { bottom: 10px; left: 50%; transform: translateX(-50%); }
+  .eco-node-4 { top: 50%; left: 10px; transform: translateY(-50%); }
+
+  /* ─── TRUST SECTION ─── */
+  #trust {
+    padding: 120px 0;
+    background: var(--graphite); color: var(--white);
+  }
+
+  .trust-header { max-width: 720px; margin-bottom: 72px; }
+  .trust-header .section-headline { color: var(--white); }
+  .trust-header p {
+    margin-top: 24px; font-size: 18px; font-weight: 300;
+    color: rgba(255,255,255,0.5); line-height: 1.8;
+  }
+
+  .expertise-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    margin-bottom: 64px;
+  }
+
+  .expertise-item {
+    padding: 40px 32px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.3s;
+  }
+
+  .expertise-item:hover { background: rgba(125,60,255,0.06); }
+
+  .expertise-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px; font-weight: 300;
+    color: var(--violet); line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .expertise-label {
+    font-size: 14px; font-weight: 400;
+    color: rgba(255,255,255,0.55); line-height: 1.5;
+  }
+
+  .team-quote {
+    background: rgba(125,60,255,0.08);
+    border: 1px solid rgba(125,60,255,0.2);
+    border-radius: 16px; padding: 48px 56px;
+    position: relative;
+  }
+
+  .team-quote::before {
+    content: '"';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 120px; font-weight: 300;
+    color: rgba(125,60,255,0.2);
+    position: absolute; top: -20px; left: 40px;
+    line-height: 1;
+  }
+
+  .team-quote blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 300; font-style: italic;
+    color: rgba(255,255,255,0.85); line-height: 1.6;
+    position: relative; z-index: 1;
+    max-width: 800px;
+  }
+
+  /* ─── GAIL NETWORK ─── */
+  #gail {
+    padding: 80px 0;
+    background: var(--marble);
+    border-top: 1px solid var(--border);
+  }
+
+  .gail-inner {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .gail-text h3 {
+    font-size: 24px; font-weight: 500;
+    color: var(--graphite); margin-bottom: 8px;
+  }
+
+  .gail-text p {
+    font-size: 16px; font-weight: 300;
+    color: var(--text-muted); max-width: 520px; line-height: 1.6;
+  }
+
+  /* ─── FINAL CTA ─── */
+  #cta {
+    padding: 160px 0;
+    background: var(--graphite);
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  #cta .orb-cta {
+    position: absolute; width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(125,60,255,0.25) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .cta-content { position: relative; z-index: 1; }
+
+  .cta-eyebrow {
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--violet); margin-bottom: 28px;
+  }
+
+  .cta-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 300; color: var(--white);
+    line-height: 1.1; letter-spacing: -0.02em;
+    max-width: 760px; margin: 0 auto 28px;
+  }
+
+  .cta-headline em { font-style: italic; color: rgba(255,255,255,0.45); }
+
+  .cta-sub {
+    font-size: 18px; font-weight: 300;
+    color: rgba(255,255,255,0.5); line-height: 1.7;
+    max-width: 560px; margin: 0 auto 56px;
+  }
+
+  .cta-btns {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; flex-wrap: wrap;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #1A1C1C; padding: 64px 0 32px;
+    color: rgba(255,255,255,0.35);
+  }
+
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 64px; padding-bottom: 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 32px;
+  }
+
+  .footer-brand p {
+    font-size: 14px; font-weight: 300;
+    color: rgba(255,255,255,0.35); line-height: 1.7;
+    margin-top: 16px; max-width: 280px;
+  }
+
+  .footer-col h4 {
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(255,255,255,0.5); margin-bottom: 20px;
+  }
+
+  .footer-col ul { list-style: none; }
+
+  .footer-col ul li { margin-bottom: 12px; }
+
+  .footer-col ul li a {
+    text-decoration: none; font-size: 14px; font-weight: 300;
+    color: rgba(255,255,255,0.35); transition: color 0.2s;
+  }
+
+  .footer-col ul li a:hover { color: rgba(255,255,255,0.8); }
+
+  .footer-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .footer-bottom p { font-size: 13px; }
+
+  .footer-links {
+    display: flex; gap: 24px;
+  }
+
+  .footer-links a {
+    font-size: 13px; text-decoration: none;
+    color: rgba(255,255,255,0.35); transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: rgba(255,255,255,0.7); }
+
+  .footer-social { display: flex; gap: 12px; }
+
+  .social-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.4); font-size: 16px;
+    text-decoration: none; transition: background 0.2s, color 0.2s;
+  }
+
+  .social-icon:hover { background: var(--violet); color: white; }
+
+  /* ─── REVEAL ANIMATION ─── */
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1; transform: translateY(0);
+  }
+
+  /* stagger children */
+  .reveal-stagger > * {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal-stagger.visible > *:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0s; }
+  .reveal-stagger.visible > *:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.1s; }
+  .reveal-stagger.visible > *:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.2s; }
+  .reveal-stagger.visible > *:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: 0.3s; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1024px) {
+    .problem-grid, .ecosystem-layout { grid-template-columns: 1fr; gap: 48px; }
+    .loop-container { grid-template-columns: repeat(2, 1fr); }
+    .expertise-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .industry-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 24px; }
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+
+    .flow-diagram { display: none; }
+    .hero-content { padding: 60px 24px 40px; }
+
+    .stat-grid { grid-template-columns: 1fr; }
+    .stat-card:first-child { border-radius: 12px 12px 0 0; }
+    .stat-card:last-child { border-radius: 0 0 12px 12px; }
+    .stat-card:nth-child(2), .stat-card:nth-child(3) { border-radius: 0; }
+
+    .why-grid { grid-template-columns: 1fr; }
+    .why-card { border-radius: 0 !important; }
+    .why-card:first-child { border-radius: 12px 12px 0 0 !important; }
+    .why-card:last-child { border-radius: 0 0 12px 12px !important; }
+
+    .loop-container { grid-template-columns: 1fr; }
+    .industry-grid { grid-template-columns: 1fr; }
+    .expertise-grid { grid-template-columns: 1fr 1fr; }
+    .footer-top { grid-template-columns: 1fr; gap: 32px; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; }
+
+    .team-quote { padding: 36px 28px; }
+    .hero-ctas { flex-direction: column; }
+
+    .industry-header { flex-direction: column; align-items: flex-start; }
+
+    .gail-inner { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 480px) {
+    nav { padding: 0 16px; }
+    .container { padding: 0 16px; }
+    #problem, #solution, #why, #industries, #ecosystem, #trust, #gail, #cta { padding: 80px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17 3L31 27H3L17 3Z" fill="none" stroke="#7D3CFF" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M17 10L26 25H8L17 10Z" fill="#7D3CFF" opacity="0.3"/>
+        <path d="M17 16L22 25H12L17 16Z" fill="#7D3CFF" opacity="0.7"/>
+      </svg>
+    </div>
+    <span class="nav-logo-text">Verilance<span>.ai</span></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#solution">Platform</a></li>
+    <li><a href="#why">Why Verilance.ai</a></li>
+    <li><a href="#industries">Industries</a></li>
+    <li><a href="#trust">About</a></li>
+    <li><a href="#cta">Investors</a></li>
+  </ul>
+
+  <div class="nav-cta">
+    <a href="#cta" class="btn btn-ghost">Talk to Team</a>
+    <a href="#cta" class="btn btn-primary">Request a Demo</a>
+  </div>
+
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#solution" onclick="toggleMenu()">Platform</a>
+  <a href="#why" onclick="toggleMenu()">Why Verilance.ai</a>
+  <a href="#industries" onclick="toggleMenu()">Industries</a>
+  <a href="#trust" onclick="toggleMenu()">About</a>
+  <a href="#cta" onclick="toggleMenu()">Investors</a>
+  <a href="#cta" onclick="toggleMenu()" class="btn btn-primary" style="margin-top:24px; justify-content:center;">Request a Demo →</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      The Regulatory Intelligence Platform
+    </div>
+
+    <h1 class="hero-headline">
+      Compliance that<br>
+      <em>keeps up.</em><br>
+      <span class="accent-line">Confidence without<br>complexity.</span>
+    </h1>
+
+    <p class="hero-sub">
+      Verilance.ai transforms complex regulatory change into clear, intelligent actions — helping organisations move confidently in an increasingly regulated world.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="#cta" class="btn btn-violet" style="padding: 14px 32px; font-size: 15px;">
+        Request a Demo
+        <i class="ph ph-arrow-right" style="font-size:16px;"></i>
+      </a>
+      <a href="#solution" class="btn btn-outline-white" style="padding: 14px 28px; font-size: 15px;">
+        Explore the Platform
+      </a>
+    </div>
+  </div>
+
+  <!-- Continuous Compliance Loop Visual -->
+  <div class="hero-visual">
+    <div class="flow-diagram">
+      <div class="flow-node">
+        <div class="flow-node-icon"><i class="ph ph-broadcast"></i></div>
+        <div class="flow-node-label">Sense</div>
+        <div class="flow-node-desc">Regulatory signals detected continuously</div>
+      </div>
+      <div class="flow-arrow"><div class="flow-arrow-line"></div></div>
+      <div class="flow-node">
+        <div class="flow-node-icon"><i class="ph ph-brain"></i></div>
+        <div class="flow-node-label">Understand</div>
+        <div class="flow-node-desc">Impact assessed intelligently</div>
+      </div>
+      <div class="flow-arrow"><div class="flow-arrow-line"></div></div>
+      <div class="flow-node">
+        <div class="flow-node-icon"><i class="ph ph-lightning"></i></div>
+        <div class="flow-node-label">Respond</div>
+        <div class="flow-node-desc">Operational changes coordinated</div>
+      </div>
+      <div class="flow-arrow"><div class="flow-arrow-line"></div></div>
+      <div class="flow-node">
+        <div class="flow-node-icon"><i class="ph ph-seal-check"></i></div>
+        <div class="flow-node-label">Assure</div>
+        <div class="flow-node-desc">Continuous audit-ready evidence</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ─── TICKER ─── -->
+<div class="ticker-bar">
+  <div class="ticker-track" id="ticker">
+    <div class="ticker-item"><i class="ph ph-bank"></i>Financial Services</div>
+    <div class="ticker-item"><i class="ph ph-flask"></i>Life Sciences</div>
+    <div class="ticker-item"><i class="ph ph-lightning"></i>Energy &amp; Infrastructure</div>
+    <div class="ticker-item"><i class="ph ph-shield-check"></i>Regulatory Intelligence</div>
+    <div class="ticker-item"><i class="ph ph-chart-line-up"></i>Continuous Compliance</div>
+    <div class="ticker-item"><i class="ph ph-infinity"></i>Always Audit-Ready</div>
+    <div class="ticker-item"><i class="ph ph-sparkle"></i>AI-Powered Governance</div>
+    <div class="ticker-item"><i class="ph ph-bank"></i>Financial Services</div>
+    <div class="ticker-item"><i class="ph ph-flask"></i>Life Sciences</div>
+    <div class="ticker-item"><i class="ph ph-lightning"></i>Energy &amp; Infrastructure</div>
+    <div class="ticker-item"><i class="ph ph-shield-check"></i>Regulatory Intelligence</div>
+    <div class="ticker-item"><i class="ph ph-chart-line-up"></i>Continuous Compliance</div>
+    <div class="ticker-item"><i class="ph ph-infinity"></i>Always Audit-Ready</div>
+    <div class="ticker-item"><i class="ph ph-sparkle"></i>AI-Powered Governance</div>
+  </div>
+</div>
+
+<!-- ─── PROBLEM ─── -->
+<section id="problem">
+  <div class="container">
+    <div class="problem-grid">
+      <div class="problem-copy reveal">
+        <div class="section-label">The Challenge</div>
+        <h2 class="section-headline">Regulation is moving faster than <em>compliance systems.</em></h2>
+        <p style="margin-top: 28px;">Across every major industry, regulatory change is accelerating. New rules, new frameworks, new expectations — arriving faster than teams can respond.</p>
+        <p>Most organisations still rely on <strong>fragmented tools, manual interpretation, and static processes.</strong> The result is growing operational burden, increasing risk, and slower innovation.</p>
+        <p>When regulation moves continuously, compliance must do the same.</p>
+        <a href="#solution" class="btn btn-primary" style="margin-top: 8px;">See the solution →</a>
+      </div>
+
+      <div class="stat-grid reveal-stagger">
+        <div class="stat-card">
+          <div class="stat-number">47<span>%</span></div>
+          <div class="stat-label">of compliance teams report they cannot keep pace with the current rate of regulatory change</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">3<span>×</span></div>
+          <div class="stat-label">increase in global regulatory publications over the past decade across major markets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">£2<span>M+</span></div>
+          <div class="stat-label">average annual cost of compliance failures at mid-market organisations</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">82<span>%</span></div>
+          <div class="stat-label">of executives cite regulatory complexity as a constraint on their ability to innovate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SOLUTION ─── -->
+<section id="solution">
+  <div class="container">
+    <div class="solution-intro reveal">
+      <div class="section-label" style="color:rgba(125,60,255,0.9);">The Platform</div>
+      <h2 class="section-headline" style="color:var(--white);">A continuous compliance <em>operating system.</em></h2>
+      <p>Traditional compliance reacts after regulation changes. Intelligent compliance works differently — it operates as a continuous system that keeps organisations aligned with regulatory expectations at all times. Not through more process. Through better intelligence.</p>
+    </div>
+
+    <div class="loop-container reveal-stagger">
+      <div class="loop-card">
+        <div class="loop-number">01</div>
+        <div class="loop-icon"><i class="ph ph-broadcast"></i></div>
+        <div class="loop-title">Sense</div>
+        <div class="loop-desc">Continuously monitor regulatory and industry developments that may affect your organisation — across jurisdictions, sectors, and frameworks.</div>
+      </div>
+      <div class="loop-card">
+        <div class="loop-number">02</div>
+        <div class="loop-icon"><i class="ph ph-brain"></i></div>
+        <div class="loop-title">Understand</div>
+        <div class="loop-desc">Interpret regulatory signals and assess potential operational impact on your business with AI-driven analysis, not manual review.</div>
+      </div>
+      <div class="loop-card">
+        <div class="loop-number">03</div>
+        <div class="loop-icon"><i class="ph ph-lightning"></i></div>
+        <div class="loop-title">Respond</div>
+        <div class="loop-desc">Coordinate operational changes across policies, processes, and teams — with clear actions, not ambiguous guidance.</div>
+      </div>
+      <div class="loop-card">
+        <div class="loop-number">04</div>
+        <div class="loop-icon"><i class="ph ph-seal-check"></i></div>
+        <div class="loop-title">Assure</div>
+        <div class="loop-desc">Maintain continuous evidence and audit-ready governance. Always prepared, never scrambling before a review.</div>
+      </div>
+      <div class="loop-footer">
+        <div class="loop-icon" style="flex-shrink:0; background: rgba(125,60,255,0.2);"><i class="ph ph-infinity"></i></div>
+        <p>Compliance becomes a <em>continuous operating capability</em> — not a reactive activity triggered by change.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WHY ─── -->
+<section id="why">
+  <div class="container">
+    <div class="reveal" style="max-width:600px;">
+      <div class="section-label">Why Verilance.ai</div>
+      <h2 class="section-headline">Regulation should not slow <em>innovation.</em></h2>
+      <p style="margin-top:24px; font-size:17px; color:var(--text-muted); line-height:1.8; font-weight:300;">Every organisation faces a fundamental tension: move fast to compete, stay compliant to operate. Verilance.ai removes that trade-off.</p>
+    </div>
+
+    <div class="why-grid reveal-stagger" style="margin-top:64px;">
+      <div class="why-card">
+        <div class="why-card-icon"><i class="ph ph-chart-line-up"></i></div>
+        <h3>Stay ahead, not just up to date</h3>
+        <p>Verilance.ai doesn't just monitor compliance — it gives teams a forward view of regulatory direction, so you anticipate change rather than react to it.</p>
+        <span class="gold-tag">Proactive Intelligence</span>
+      </div>
+      <div class="why-card">
+        <div class="why-card-icon"><i class="ph ph-intersect"></i></div>
+        <h3>Platform, not another point tool</h3>
+        <p>Verilance.ai operates as a unified compliance intelligence system — not a fragmented stack of disconnected solutions that create more work, not less.</p>
+        <span class="gold-tag">Integrated Platform</span>
+      </div>
+      <div class="why-card">
+        <div class="why-card-icon"><i class="ph ph-translate"></i></div>
+        <h3>Clarity without complexity</h3>
+        <p>Complex regulatory language translated into clear operational actions. Your team knows exactly what to do — without needing a legal interpretation every time.</p>
+        <span class="gold-tag">Actionable Output</span>
+      </div>
+      <div class="why-card">
+        <div class="why-card-icon"><i class="ph ph-files"></i></div>
+        <h3>Always audit-ready</h3>
+        <p>Automated, continuous evidence trails mean you are never scrambling to demonstrate compliance. When regulators ask, you are ready from day one.</p>
+        <span class="gold-tag">Continuous Assurance</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── INDUSTRIES ─── -->
+<section id="industries">
+  <div class="container">
+    <div class="industry-header reveal">
+      <div>
+        <div class="section-label" style="color:rgba(125,60,255,0.9);">Industries</div>
+        <h2 class="section-headline" style="color:var(--white);">Built for complex <em>regulatory environments.</em></h2>
+      </div>
+      <p style="max-width:360px; color:rgba(255,255,255,0.4); font-size:14px; line-height:1.7; font-weight:300;">Where regulation is complex, compliance must be intelligent. Verilance.ai is designed for the industries where the stakes are highest.</p>
+    </div>
+
+    <div class="industry-grid reveal-stagger">
+      <div class="industry-card">
+        <span class="industry-icon">🏦</span>
+        <h3>Financial Services</h3>
+        <p>Constant regulatory evolution, global oversight, and complex operational risk demand an intelligence-led approach to compliance — not reactive firefighting.</p>
+        <div class="industry-tags">
+          <span class="tag tag-violet">Basel IV</span>
+          <span class="tag tag-violet">MiFID II</span>
+          <span class="tag tag-teal">FCA / PRA</span>
+          <span class="tag tag-teal">DORA</span>
+        </div>
+      </div>
+      <div class="industry-card">
+        <span class="industry-icon">🔬</span>
+        <h3>Life Sciences</h3>
+        <p>Highly regulated research, manufacturing, and market access processes require continuous compliance intelligence that keeps pace with evolving standards.</p>
+        <div class="industry-tags">
+          <span class="tag tag-violet">FDA 21 CFR</span>
+          <span class="tag tag-violet">EMA Guidelines</span>
+          <span class="tag tag-teal">GxP Compliance</span>
+        </div>
+      </div>
+      <div class="industry-card">
+        <span class="industry-icon">⚡</span>
+        <h3>Energy &amp; Infrastructure</h3>
+        <p>National policy, environmental compliance, and operational safety requirements converge — demanding a single intelligence layer across all regulatory domains.</p>
+        <div class="industry-tags">
+          <span class="tag tag-violet">OFGEM</span>
+          <span class="tag tag-violet">ESG Reporting</span>
+          <span class="tag tag-teal">Net Zero Targets</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ECOSYSTEM ─── -->
+<section id="ecosystem">
+  <div class="container">
+    <div class="ecosystem-layout">
+      <div class="ecosystem-copy reveal">
+        <div class="section-label">Ecosystem Intelligence</div>
+        <h2 class="section-headline">Intelligence powered by <em>industry insight.</em></h2>
+        <p style="margin-top:28px;">Regulation does not exist in isolation. It evolves through regulators, industry bodies, policymakers, and market developments. Verilance.ai is designed to operate within this ecosystem.</p>
+        <p>By connecting regulatory intelligence with industry networks — including the <strong>GAIL Network</strong> of Special Interest Groups — Verilance.ai provides organisations with a broader, more accurate signal of where regulation is heading.</p>
+        <a href="https://www.gailnetwork.com" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-top:8px;">
+          Visit GAIL Network <i class="ph ph-arrow-up-right"></i>
+        </a>
+      </div>
+
+      <div class="ecosystem-visual reveal">
+        <div class="eco-orbit eco-orbit-1">
+          <div class="eco-node eco-node-1">🏛️</div>
+          <div class="eco-node eco-node-2">📊</div>
+          <div class="eco-node eco-node-3">🤝</div>
+          <div class="eco-node eco-node-4">📋</div>
+        </div>
+        <div class="eco-orbit eco-orbit-2"></div>
+        <div class="eco-center">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 6L42 36H6L24 6Z" fill="none" stroke="#7D3CFF" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M24 14L36 34H12L24 14Z" fill="#7D3CFF" opacity="0.4"/>
+            <path d="M24 22L30 34H18L24 22Z" fill="#7D3CFF" opacity="0.9"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TRUST ─── -->
+<section id="trust">
+  <div class="container">
+    <div class="trust-header reveal">
+      <div class="section-label" style="color:rgba(125,60,255,0.9);">Leadership</div>
+      <h2 class="section-headline" style="color:var(--white);">Built by leaders in AI, regulation &amp; enterprise transformation.</h2>
+      <p>The Verilance.ai team brings deep experience across global regulated industries, AI platform development, regulatory strategy, and enterprise digital transformation.</p>
+    </div>
+
+    <div class="expertise-grid reveal-stagger">
+      <div class="expertise-item">
+        <div class="expertise-num">AI</div>
+        <div class="expertise-label">Artificial Intelligence platform architecture and deployment at enterprise scale</div>
+      </div>
+      <div class="expertise-item">
+        <div class="expertise-num">Gov</div>
+        <div class="expertise-label">Regulatory strategy, governance, and compliance transformation</div>
+      </div>
+      <div class="expertise-item">
+        <div class="expertise-num">GTM</div>
+        <div class="expertise-label">Global go-to-market execution across financial services, life sciences, and energy</div>
+      </div>
+      <div class="expertise-item">
+        <div class="expertise-num">VC</div>
+        <div class="expertise-label">Venture-backed enterprise SaaS scaling from MVP to category leadership</div>
+      </div>
+    </div>
+
+    <div class="team-quote reveal">
+      <blockquote>
+        "Our mission is simple: to help organisations move confidently in an increasingly regulated world — without slowing down the innovation that drives them forward."
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ─── GAIL NETWORK ─── -->
+<section id="gail">
+  <div class="container">
+    <div class="gail-inner reveal">
+      <div class="gail-text">
+        <h3>Connected to the GAIL Network</h3>
+        <p>Verilance.ai participates in the GAIL Network ecosystem — connecting regulatory intelligence to a community of industry Special Interest Groups. Explore how ecosystem participation drives better regulatory foresight.</p>
+      </div>
+      <a href="https://www.gailnetwork.com" target="_blank" rel="noopener" class="btn btn-primary" style="flex-shrink:0; padding:14px 28px;">
+        Explore GAIL Network <i class="ph ph-arrow-up-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FINAL CTA ─── -->
+<section id="cta">
+  <div class="orb-cta"></div>
+  <div class="container">
+    <div class="cta-content reveal">
+      <p class="cta-eyebrow">Get Started</p>
+      <h2 class="cta-headline">Regulation never stops evolving. <em>Neither should compliance.</em></h2>
+      <p class="cta-sub">Verilance.ai transforms regulatory complexity into intelligent operational clarity. Speak with our team to explore what the Regulatory Intelligence Platform could mean for your organisation.</p>
+      <div class="cta-btns">
+        <a href="#" class="btn btn-violet" style="padding:16px 40px; font-size:16px;">
+          Request a Demo <i class="ph ph-arrow-right"></i>
+        </a>
+        <a href="#" class="btn btn-outline-white" style="padding:16px 32px; font-size:16px;">
+          Investor Enquiry
+        </a>
+        <a href="#" class="btn btn-outline-white" style="padding:16px 32px; font-size:16px;">
+          Talk to the Team
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo" style="display:inline-flex;">
+          <div class="nav-logo-mark">
+            <svg viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17 3L31 27H3L17 3Z" fill="none" stroke="#7D3CFF" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M17 10L26 25H8L17 10Z" fill="#7D3CFF" opacity="0.3"/>
+              <path d="M17 16L22 25H12L17 16Z" fill="#7D3CFF" opacity="0.7"/>
+            </svg>
+          </div>
+          <span class="nav-logo-text" style="color:rgba(255,255,255,0.8);">Verilance<span>.ai</span></span>
+        </a>
+        <p>The Regulatory Intelligence Platform. Helping organisations stay ahead of regulation without slowing down.</p>
+        <div class="footer-social" style="margin-top:20px;">
+          <a href="#" class="social-icon" aria-label="LinkedIn"><i class="ph ph-linkedin-logo"></i></a>
+          <a href="#" class="social-icon" aria-label="X / Twitter"><i class="ph ph-x-logo"></i></a>
+          <a href="#" class="social-icon" aria-label="YouTube"><i class="ph ph-youtube-logo"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#">Overview</a></li>
+          <li><a href="#">Continuous Compliance Loop</a></li>
+          <li><a href="#">Regulatory Intelligence</a></li>
+          <li><a href="#">Industries</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Leadership</a></li>
+          <li><a href="#">Investors</a></li>
+          <li><a href="#">GAIL Network</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">Request a Demo</a></li>
+          <li><a href="#">Investor Enquiry</a></li>
+          <li><a href="#">Partner with Us</a></li>
+          <li><a href="#">General Enquiry</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 Verilance.ai — The Regulatory Intelligence Platform. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Cookie Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ─── NAV SCROLL
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // ─── MOBILE MENU
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  // ─── SCROLL REVEAL
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+
+  document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => {
+    observer.observe(el);
+  });
+
+  // ─── FLOW DIAGRAM ANIMATION
+  const flowNodes = document.querySelectorAll('.flow-node');
+  let activeIdx = 0;
+  function animateFlow() {
+    flowNodes.forEach((n, i) => {
+      n.style.borderColor = i === activeIdx
+        ? 'rgba(125,60,255,0.5)' : 'rgba(255,255,255,0.08)';
+      n.style.background = i === activeIdx
+        ? 'rgba(125,60,255,0.1)' : 'rgba(255,255,255,0.04)';
+    });
+    activeIdx = (activeIdx + 1) % flowNodes.length;
+  }
+  if (flowNodes.length) setInterval(animateFlow, 1400);
+
+  // ─── SMOOTH ANCHOR
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // ─── COUNTER ANIMATION
+  function animateCounter(el, target, suffix) {
+    let current = 0;
+    const increment = target / 60;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= target) { current = target; clearInterval(timer); }
+      el.innerHTML = Math.floor(current) + '<span>' + suffix + '</span>';
+    }, 20);
+  }
+
+  const statNums = document.querySelectorAll('.stat-number');
+  const statData = [
+    { val: 47, suffix: '%' },
+    { val: 3, suffix: '×' },
+    { val: 2, suffix: 'M+' },
+    { val: 82, suffix: '%' }
+  ];
+
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        statNums.forEach((el, i) => {
+          animateCounter(el, statData[i].val, statData[i].suffix);
+        });
+        statsObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.4 });
+
+  const statSection = document.querySelector('.stat-grid');
+  if (statSection) statsObserver.observe(statSection);
+</script>
+</body>
+</html>
